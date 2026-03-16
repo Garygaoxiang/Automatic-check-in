@@ -23,8 +23,8 @@ jobs:
 
       - name: 执行签到
         env:
-          EMAIL:    ${{ vars.EMAIL }}
-          PASSWORD: ${{ vars.PASSWORD }}
-          TG_TOKEN: ${{ vars.TG_TOKEN }}
-          TG_ID:    ${{ vars.TG_ID }}
+          EMAIL:    ${{ secrets.EMAIL }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_ID:    ${{ secrets.TG_ID }}
         run: python checkin.py
