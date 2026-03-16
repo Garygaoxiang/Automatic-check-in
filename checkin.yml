@@ -1,0 +1,28 @@
+name: 每日自动签到
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # 每天北京时间 09:00 执行（UTC+8 = UTC 01:00）
+  workflow_dispatch:        # 允许手动触发
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 执行签到
+        env:
+          DOMAIN:   ${{ secrets.DOMAIN }}
+          EMAIL:    ${{ secrets.EMAIL }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_ID:    ${{ secrets.TG_ID }}
+        run: python checkin.py
