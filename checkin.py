@@ -7,11 +7,15 @@ import os
 import json
 from datetime import datetime, timezone, timedelta
 
-DOMAIN   = os.environ.get('DOMAIN', 'https://69yun69.com')
-EMAIL    = os.environ.get('EMAIL', '')
-PASSWORD = os.environ.get('PASSWORD', '')
-TG_TOKEN = os.environ.get('TG_TOKEN', '')
-TG_ID    = os.environ.get('TG_ID', '')
+DOMAIN   = os.environ.get('DOMAIN') or 'https://69yun69.com'
+EMAIL    = os.environ.get('EMAIL') or ''
+PASSWORD = os.environ.get('PASSWORD') or ''
+TG_TOKEN = os.environ.get('TG_TOKEN') or ''
+TG_ID    = os.environ.get('TG_ID') or ''
+
+# 确保 DOMAIN 有协议前缀
+if DOMAIN and not DOMAIN.startswith('http'):
+    DOMAIN = 'https://' + DOMAIN
 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
