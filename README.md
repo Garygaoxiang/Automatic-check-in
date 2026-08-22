@@ -4,7 +4,7 @@
 
 ## 功能
 
-- 每天定时自动登录签到
+- 每天定时自动登录签到，目前支持 69yun69（SSPanel）和 259AI（api.259aitoken.com）两个站点
 - 签到结果通过 Telegram Bot 推送通知
 - 无需手动维护 Cookie，账号密码一次配置永久有效
 
@@ -18,7 +18,7 @@
 
 进入你 Fork 后的仓库 → **Settings → Secrets and variables → Actions → Secrets**
 
-点击 **New repository secret**，依次添加以下 4 条：
+点击 **New repository secret**，依次添加以下几条：
 
 | Secret 名称 | 填写内容 |
 |------------|---------|
@@ -26,6 +26,8 @@
 | `PASSWORD` | 你的登录密码 |
 | `TG_TOKEN` | Telegram Bot Token（见下方说明） |
 | `TG_ID` | 你的 Telegram 用户 ID（见下方说明） |
+| `AI259_EMAIL` | 259AI 登录邮箱（不签这个站可不填） |
+| `AI259_PASSWORD` | 259AI 登录密码（不签这个站可不填） |
 
 > ⚠️ 每条 Secret 需单独添加，不能一次性粘贴多行。
 
@@ -78,6 +80,9 @@ A：检查 Secrets 中的 `EMAIL` 和 `PASSWORD` 是否填写正确，注意不�
 
 **Q：没有收到 Telegram 通知**
 A：确认已先给自己的 Bot 发过一条消息（必须先主动联系 Bot，它才能给你发消息）。
+
+**Q：259AI 提示"账号开启了两步验证"**
+A：脚本无法过 2FA，需要在 259AI 网站上关闭两步验证才能自动签到。
 
 **Q：Actions 显示 skip / 长时间不执行**
 A：GitHub 对长期无提交的仓库会暂停定时任务。定期有代码提交，或在 Actions 页面手动触发一次即可重新激活。
