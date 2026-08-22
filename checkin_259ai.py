@@ -32,6 +32,22 @@ def unwrap(res):
     return body, None
 
 
+def summarize(data):
+    """把签到返回的状态拼成人类可读的结果"""
+    # 前端用 awarded ?? today_reward，0 是合法奖励值，不能用 or 兜底
+    reward = data.get('awarded')
+    if reward is None:
+        reward = data.get('today_reward') or 0
+
+    lines = ['⚠️ 今日已经签到过了' if data.get('already_checked_in') else '🎉 签到成功']
+    lines.append(f'🎰 中大奖！获得 {reward:.2f}' if data.get('today_won_jackpot')
+                 else f'💰 获得 {reward:.2f}')
+    streak = data.get('streak_days') or data.get('current_streak_days')
+    if streak:
+        lines.append(f'🔥 已连续签到 {streak} 天')
+    return '\n'.join(lines)
+
+
 def main():
     if not (EMAIL and PASSWORD):
         print('未配置 AI259_EMAIL / AI259_PASSWORD，跳过 259AI 签到')
@@ -63,7 +79,12 @@ def main():
                 headers={'Authorization': f'Bearer {auth["access_token"]}'},
                 timeout=15,
             ))
-            result = f'ℹ️ {err}' if err else f'🎉 签到成功\n{json.dumps(data, ensure_ascii=False)[:300]}'
+            if err:
+                result = f'ℹ️ {err}'
+            else:
+                # 完整字段只进 Actions 日志，方便接口变了时排查
+                print(f'签到响应: {json.dumps(data, ensure_ascii=False)}')
+                result = summarize(data)
         except Exception as e:
             result = f'❌ 签到请求失败: {e}'
 
@@ -86,7 +107,7 @@ def _selftest():
 
     # code==0 才算成功，业务数据在 data 里
     assert unwrap(R(200, '{"code":0,"message":"success","data":{"access_token":"t"}}')) == ({'access_token': 't'}, None)
-    # 上次踩的坑：message=success 但 access_token 在 data 里，不能当成登录失败
+    # 踩过的坑：message=success 但 access_token 在 data 里，不能当成登录失败
     assert unwrap(R(200, '{"code":0,"message":"success","data":null}')) == ({}, None)
     # 业务错误：code 可能是数字也可能是字符串
     assert unwrap(R(400, '{"code":400,"message":"今日已签到"}'))[1].startswith('今日已签到')
@@ -94,6 +115,15 @@ def _selftest():
     # 没有 code 字段就原样返回
     assert unwrap(R(200, '{"access_token":"t"}')) == ({'access_token': 't'}, None)
     assert unwrap(R(502, '<html>bad gateway</html>'))[1].startswith('未知响应')
+
+    # 奖励取 awarded，缺了才退回 today_reward；0 是合法值不能被兜底吃掉
+    assert '获得 1.50' in summarize({'awarded': 1.5, 'today_reward': 9})
+    assert '获得 0.00' in summarize({'awarded': 0, 'today_reward': 9})
+    assert '获得 9.00' in summarize({'today_reward': 9})
+    assert '中大奖' in summarize({'awarded': 50, 'today_won_jackpot': True})
+    assert summarize({'awarded': 1, 'already_checked_in': True}).startswith('⚠️')
+    assert '连续签到 3 天' in summarize({'awarded': 1, 'streak_days': 3})
+    assert '连续' not in summarize({'awarded': 1, 'streak_days': 0})
     print('selftest ok')
 
 
